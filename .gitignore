@@ -2,7 +2,6 @@ __pycache__/
 *.pyc
 *.pyo
 .pytest_cache/
-allure-results/
 .venv/
 venv/
 .idea/
