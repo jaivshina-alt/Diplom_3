@@ -9,7 +9,7 @@ from data import TestUser
 
 @pytest.fixture(params=["chrome", "firefox"])
 def driver(request):
-    
+   
     browser_name = request.param
 
     with allure.step(f"Запуск браузера: {browser_name}"):
@@ -32,17 +32,20 @@ def driver(request):
 
 @pytest.fixture
 def logged_in_driver(driver):
-   
+    
     with allure.step(f"Логин тестового пользователя: {TestUser.EMAIL}"):
         home_page = HomePage(driver)
         home_page.open_home_page()
+        home_page.close_modal_if_open()
         home_page.click_login_account()
 
         login_page = LoginPage(driver)
         login_page.login(TestUser.EMAIL, TestUser.PASSWORD)
 
-        assert home_page.is_constructor_heading_visible(), (
-            "После логина не вернулись на главную страницу"
-        )
+        if not home_page.is_constructor_heading_visible():
+            raise RuntimeError(
+                "Не удалось залогиниться в фикстуре: "
+                "после ввода логина и пароля не вернулись на главную страницу"
+            )
 
     return driver
